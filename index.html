@@ -5,81 +5,217 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YouTube Recap — локально</title>
 <style>
-:root{--bg:#0b0b12;--card:#161622;--tx:#f4f4f8;--mu:#9a9ab0;--a:#ff3d5a;--b:#7c5cff;--c:#22d3a6;color-scheme:dark}
+:root{--bg:#07070d;--card:#14141f;--card2:#1d1d2c;--line:#28283c;--tx:#f7f7fb;--mu:#9d9db6;--a:#ff3d5a;--b:#7c5cff;--c:#22d3a6;--y:#f5b700}
 *{box-sizing:border-box;margin:0}
-html{scroll-snap-type:y proximity;scroll-behavior:smooth}
-body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#drop{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
-#drop h1{font-size:clamp(32px,7vw,64px);background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-#drop p{color:var(--mu);max-width:520px;margin:12px auto}
-#zone{border:2px dashed #3a3a55;border-radius:20px;padding:40px 28px;margin-top:20px;cursor:pointer}
-#zone.on{border-color:var(--a);background:#ff3d5a14}
-#err{color:var(--a);margin-top:12px}
-#app{display:none}
-#tb{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0b0b12ee;backdrop-filter:blur(8px)}
-#tb b{margin-right:6px;color:var(--a)}
-#tb .sp{flex:1}
-button{background:var(--card);color:var(--tx);border:1px solid #2a2a40;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
-button.on{background:var(--a);border-color:var(--a)}
-section{min-height:100vh;scroll-snap-align:start;padding:28px 18px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px}
-h2{font-size:clamp(24px,5vw,38px)}
-.big{font-size:clamp(64px,18vw,140px);font-weight:800;line-height:1;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block}
 .mu{color:var(--mu)}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tk{background:var(--card);border-radius:16px;padding:16px;border-left:6px solid var(--b)}
-.tk:nth-child(2){border-color:var(--c)}.tk:nth-child(3){border-color:var(--a)}.tk:nth-child(4){border-color:#f5b700}
-.tk small{color:var(--mu);display:block}.tk b{font-size:26px}
-.r{position:relative;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:6px}
-.r>*{position:relative;z-index:1}.r i{position:absolute;left:0;top:0;bottom:0;background:#7c5cff44;z-index:0}
-.r .n{color:var(--mu);width:22px}.r .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch{display:flex;gap:3px;align-items:flex-end;height:120px}
+
+/* ================= стартовий екран ================= */
+#drop{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 20px;position:relative;overflow:hidden}
+#drop::before{content:"";position:absolute;inset:-20% -10% auto;height:80vh;background:radial-gradient(42% 42% at 26% 42%,#ff3d5a42,transparent 70%),radial-gradient(42% 42% at 76% 32%,#7c5cff42,transparent 70%);filter:blur(40px);pointer-events:none}
+.wrap{position:relative;width:min(680px,100%);text-align:center}
+h1{font-size:clamp(44px,9vw,92px);font-weight:900;letter-spacing:-.04em;line-height:1;background:linear-gradient(100deg,#ff3d5a,#ff8a3d 26%,#7c5cff 66%,#22d3a6);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 9s linear infinite}
+@keyframes shine{to{background-position:220% 0}}
+.sub{color:var(--mu);font-size:18px;max-width:540px;margin:18px auto 0;line-height:1.6}
+#zone{display:block;margin:34px 0 0;padding:52px 26px;border:2px dashed #35354f;border-radius:28px;cursor:pointer;background:#101019;transition:border-color .25s,background .25s,transform .25s,box-shadow .25s}
+#zone:hover,#zone.on{border-color:var(--a);background:#ff3d5a12;transform:translateY(-4px);box-shadow:0 24px 60px #ff3d5a26}
+#zone .ic{font-size:52px;line-height:1;margin-bottom:14px}
+#zone b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+#zone .mu{font-size:16px;margin-top:8px}
+.opts{margin-top:28px;display:grid;gap:14px;text-align:left}
+.opt{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.opt>span{flex:1;font-size:16px;color:var(--mu)}
+.pick{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.2s;max-width:54%;overflow:hidden;text-overflow:ellipsis}
+.pick:hover{border-color:var(--b);background:#25253a}
+.pick.has{background:var(--c);border-color:var(--c);color:#04120d}
+#key{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:17px 18px;font:inherit;font-size:16px;transition:border-color .2s}
+#key:focus{outline:none;border-color:var(--b)}
+#err{color:var(--a);margin-top:16px;font-weight:700}
+.hint{color:#71718c;font-size:15px;margin-top:26px;line-height:1.7}
+
+/* ================= тулбар ================= */
+#app{display:none}
+#tb{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;background:#07070df2;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff10}
+#tb .brand{font-weight:900;font-size:19px;letter-spacing:-.03em;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:4px}
+#tb .grp{display:flex;gap:7px;flex-wrap:wrap}
+#tb .sp{flex:1}
+#prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .1s linear}
+button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:10px 17px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:.18s}
+button:hover{border-color:#43436a;background:var(--card2)}
+button.on{background:linear-gradient(135deg,var(--a),#ff6a3d);border-color:transparent;color:#fff;box-shadow:0 8px 26px #ff3d5a4d}
+#st{font-size:13px}
+
+/* ================= слайди ================= */
+section{min-height:100vh;padding:96px 22px;max-width:900px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;scroll-margin-top:70px}
+h2{font-size:clamp(30px,5.5vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.06}
+h3{font-size:16px;color:var(--mu);font-weight:600}
+.big{font-size:clamp(84px,21vw,180px);font-weight:900;line-height:.86;letter-spacing:-.05em;background:linear-gradient(100deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(18px,2.4vw,21px);color:var(--mu);line-height:1.6}
+.lead b{color:var(--tx);font-weight:800}
+
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ---- денний ритм ---- */
+.rhsum{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;font-size:18px;line-height:1.6}
+.rhsum b{color:var(--tx)}
+.rhbar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin-top:16px;gap:2px}
+.rhbar i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rh{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.rhc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 20px;overflow:hidden;transition:transform .25s,border-color .25s}
+.rhc:hover{transform:translateY(-4px);border-color:var(--ac)}
+.rhc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
+.rh-top{display:flex;align-items:center;gap:9px;min-width:0}
+.rh-top .ic{font-size:26px;line-height:1;flex:none}
+.rh-top .nm{font-size:17px;font-weight:800;white-space:nowrap}
+.rh-top .hr{font-size:13px;color:#71718c;margin-left:auto;white-space:nowrap;flex:none}
+.rh-n{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1;margin-top:16px}
+.rh-u{font-size:14px;color:var(--mu);margin-top:6px}
+.rh-u b{color:var(--ac);font-weight:800}
+.rhc .bar{height:8px;border-radius:99px;background:#ffffff14;margin:14px 0 16px;overflow:hidden}
+.rhc .bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:99px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.rh-ch{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--mu);min-width:0}
+.rh-ch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh-ch b{color:var(--tx);font-weight:700}
+
+/* ---- аватарки ---- */
+.avwrap{position:relative;width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;text-shadow:0 1px 3px #0006;overflow:hidden}
+.avwrap.sm{width:26px;height:26px;font-size:12px}
+.avwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* ---- канали ---- */
+.crow{position:relative;display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:18px;background:var(--card);margin-bottom:10px;overflow:hidden;transition:transform .2s,background .2s}
+.crow:hover{transform:translateX(4px);background:var(--card2)}
+.crow .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7c5cff3d,#7c5cff0a);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.crow>*{position:relative}
+.crow .rk{width:28px;flex:none;color:var(--mu);font-weight:900;font-size:16px}
+.crow .mt{flex:1;min-width:0}
+.crow .mt b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .mt small{color:var(--mu);font-size:14px}
+.crow .vl{font-weight:900;font-size:21px;flex:none}
+
+/* ---- відео ---- */
+.vrow{display:flex;gap:15px;align-items:center;padding:10px;border-radius:18px;background:var(--card);margin-bottom:10px;text-decoration:none;color:inherit;transition:background .2s,transform .2s}
+.vrow:hover{background:var(--card2);transform:translateX(4px)}
+.vrow .vt{position:relative;width:132px;aspect-ratio:16/9;border-radius:12px;flex:none;background:#22223a;overflow:hidden;display:grid;place-items:center}
+.vrow .vt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vrow .vt b{position:relative;font-size:20px;color:#ffffffcc;text-shadow:0 2px 8px #000a}
+.vrow .vt.ph{font-size:22px;color:#4a4a6a}
+.vrow .mt{flex:1;min-width:0}
+.vrow .mt b{display:block;font-size:17px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vrow .mt small{color:var(--mu);font-size:14px}
+
+/* ---- епохи ---- */
+.eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.era{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;transition:transform .25s,border-color .25s}
+.era:hover{transform:translateY(-3px);border-color:#3a3a58}
+.era .lb{font-size:15px;color:var(--mu);font-weight:700}
+.era .cnt{font-size:30px;font-weight:900;letter-spacing:-.03em;margin:2px 0 12px}
+.era .row{display:flex;align-items:center;gap:9px;font-size:15px;margin-top:7px;min-width:0}
+.era .row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.era .row em{color:var(--mu);font-style:normal;font-size:14px;flex:none}
+
+/* ---- графіки ---- */
+.ch{display:flex;gap:5px;align-items:flex-end;height:170px}
 .ch div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
-.ch i{width:100%;background:linear-gradient(var(--b),var(--a));border-radius:4px 4px 0 0;min-height:2px}
-.ch u{text-decoration:none;font-size:10px;color:var(--mu);height:14px;white-space:nowrap}
-.sp2{display:flex;height:16px;border-radius:8px;overflow:hidden}.sp2 i{display:block}
-#card{width:min(360px,100%);aspect-ratio:9/16;margin:0 auto;border-radius:28px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 20% 0,#ff3d5a55,transparent 55%),radial-gradient(circle at 90% 100%,#7c5cff66,transparent 55%),#12121c;border:1px solid #2a2a40}
-#card .big{font-size:76px}#card h3{font-size:15px;color:var(--mu);font-weight:600;margin-bottom:2px}#card p{font-size:20px;font-weight:700;margin-bottom:14px;overflow-wrap:anywhere}
-.sc{background:var(--card);border-radius:16px;padding:16px;margin-bottom:8px}
-.sc small{color:var(--mu);display:block;margin-bottom:8px}
-.sc .box{position:relative;height:64px;border-radius:12px;overflow:hidden;background:#1d1d2e}
-.sc .ans{display:block;line-height:64px;padding:0 14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.dl{align-self:center;background:var(--a);border-color:var(--a);padding:10px 20px;margin-top:6px}
-.sk{display:inline-block;padding:6px 14px;border-radius:999px;margin:4px;font-weight:700}
-.cl{text-align:center}
-.opt{display:block;margin:8px 0;color:var(--mu);font-size:14px}
-#key{width:min(420px,100%);background:var(--card);color:var(--tx);border:1px solid #2a2a40;border-radius:10px;padding:8px 12px;font:inherit}
-@media(max-width:600px){section{padding-top:150px}}
+.ch i{width:100%;height:0;background:linear-gradient(var(--b),var(--a));border-radius:6px 6px 0 0;min-height:3px;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.ch u{text-decoration:none;font-size:12px;color:var(--mu);height:18px;white-space:nowrap;margin-top:5px}
+
+/* ---- стікери ---- */
+.cl{display:flex;flex-wrap:wrap;gap:11px;justify-content:center}
+.sk{display:inline-block;padding:11px 20px;border-radius:999px;font-weight:800;opacity:0;transform:scale(.4);animation:pop .55s cubic-bezier(.2,1.5,.4,1) forwards;transition:transform .2s}
+.sk:hover{transform:scale(1.08)}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+
+/* ---- скретч ---- */
+.sc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:12px}
+.sc small{color:var(--mu);display:block;margin-bottom:12px;font-size:16px}
+.sc .box{position:relative;height:88px;border-radius:16px;overflow:hidden;background:#1d1d2e}
+.sc .ans{display:flex;align-items:center;height:100%;padding:0 20px;font-weight:800;font-size:19px;transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.sc .ans span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .55s ease}
+.sc canvas.gone{opacity:0;pointer-events:none}
+.sc.done .ans{transform:scale(1.04)}
+
+/* ---- відео проти shorts ---- */
+.sp2{display:flex;height:18px;border-radius:99px;overflow:hidden;gap:2px}
+.sp2 i{display:block;height:100%}
+
+/* ---- картка ---- */
+#card{height:min(64vh,660px);aspect-ratio:9/16;width:auto;max-width:100%;margin:0 auto;border-radius:32px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 18% 0,#ff3d5a66,transparent 55%),radial-gradient(circle at 92% 100%,#7c5cff77,transparent 55%),#12121c;border:1px solid #2a2a40;box-shadow:0 34px 90px #00000090}
+#card .big{font-size:clamp(48px,9vh,86px)}
+#card p{font-size:clamp(16px,2.4vh,22px);font-weight:800;margin-bottom:clamp(8px,1.6vh,18px);overflow-wrap:anywhere}
+.dl{align-self:center;background:linear-gradient(135deg,var(--a),#ff6a3d);border:none;padding:16px 30px;font-size:17px;margin-top:12px;box-shadow:0 12px 34px #ff3d5a4d}
+
+@media(max-width:600px){
+  section{padding:64px 16px;gap:18px;scroll-margin-top:100px}
+  #tb{padding:8px 10px;gap:5px;flex-wrap:wrap}
+  #tb .brand{display:none}
+  #tb .sp{display:none}
+  #tb .grp{flex-wrap:wrap;gap:5px}
+  button{padding:7px 11px;font-size:13px;white-space:nowrap}
+  .vrow .vt{width:104px}
+  .rh{grid-template-columns:repeat(2,1fr);gap:12px}
+  .rhc{padding:18px 16px}
+  .rh-n{font-size:34px}
+  .rh-top .hr{display:none}
+  .rh-u{font-size:13px}
+  #card{height:min(58vh,560px);padding:22px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div id="drop"><div>
+<div id="drop"><div class="wrap">
 <h1>YouTube Recap</h1>
-<p>Локальний Recap із твоєї історії переглядів Google Takeout. Нічого нікуди не відправляється: файл читається прямо в браузері.</p>
-<label id="zone">Перетягни сюди файл історії переглядів (<code>.json</code>)<br><span class="mu">або натисни, щоб вибрати</span><input id="f" type="file" accept=".json" hidden></label>
-<p class="mu" style="margin-top:18px">Необов’язково (вибери ДО основного файлу):</p>
-<label class="opt">історія пошуку (.json): <input id="fs" type="file" accept=".json"></label>
-<input id="key" placeholder="YouTube Data API key: точні Shorts і години (необов’язково)" autocomplete="off">
+<p class="sub">Твій рік у YouTube з історії Google Takeout. Усе рахується у браузері — файли нікуди не йдуть.</p>
+<label id="zone">
+  <div class="ic">📥</div>
+  <b>Перетягни файл історії переглядів</b>
+  <div class="mu">історія переглядів.json · або натисни, щоб вибрати</div>
+  <input id="f" type="file" accept=".json" hidden>
+</label>
+<div class="opts">
+  <div class="opt"><span>Історія пошуку (необов’язково)</span><label class="pick" id="pickS">Обрати файл<input id="fs" type="file" accept=".json" hidden></label></div>
+  <input id="key" placeholder="YouTube Data API key — точніші Shorts і години (необов’язково)" autocomplete="off">
+</div>
 <div id="err"></div>
-<p class="mu">Takeout → YouTube і YouTube Music → історія → <i>історія переглядів.json</i> (формат JSON, не HTML)</p>
+<p class="hint">Takeout → YouTube і YouTube Music → історія → <i>історія переглядів.json</i> (формат JSON, не HTML)</p>
 </div></div>
-<div id="app"><div id="tb"></div><main id="m"></main></div>
+<div id="app"><div id="tb"><i id="prog"></i></div><main id="m"></main></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'],DN=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
-let ALL=[],Y='',K='all',CARD={},SQ=[],DUR={};
+let ALL=[],Y='',K='all',CARD={},SQ=[],DUR={},THUMBS=true;
+try{THUMBS=localStorage.ytthumb!=='0'}catch(e){}
+const fmt=n=>n.toLocaleString('uk-UA');
+const pl=(k,one,few,many)=>k%10===1&&k%100!==11?one:(k%10>=2&&k%10<=4&&!(k%100>=12&&k%100<=14))?few:many;
+const TH=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const cleanTitle=t=>{t=(t||'').replace(/^(Ви дивилися відео|Watched)\s*/,'').trim();return /^https?:\/\//i.test(t)?'':t};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const av=(name,sm)=>{const n=(name||'?').trim(),h=hue(n),cls='avwrap'+(sm?' sm':'');
+  return `<span class="${cls}" style="background:linear-gradient(135deg,hsl(${h} 68% 46%),hsl(${(h+48)%360} 68% 34%))">${esc(n[0]||'?')}</span>`};
+const vthumb=id=>THUMBS?`<span class="vt"><img src="${TH(id)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><b>▶</b></span>`:'<span class="vt ph">▶</span>';
+
 const zone=$('#zone');
-zone.ondragover=e=>{e.preventDefault();zone.classList.add('on')};zone.ondragleave=()=>zone.classList.remove('on');
-zone.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};$('#f').onchange=e=>load(e.target.files[0]);
+zone.ondragover=e=>{e.preventDefault();zone.classList.add('on')};
+zone.ondragleave=()=>zone.classList.remove('on');
+zone.ondrop=e=>{e.preventDefault();zone.classList.remove('on');load(e.dataTransfer.files[0])};
+$('#f').onchange=e=>load(e.target.files[0]);
+$('#fs').onchange=e=>{const f=e.target.files[0],l=$('#pickS');l.classList.toggle('has',!!f);l.firstChild.textContent=f?f.name.slice(0,22):'Обрати файл'};
+
 async function load(file){
+  if(!file)return;
   try{
     const raw=JSON.parse(await file.text());
-    if(!Array.isArray(raw))throw 0;
+    if(!Array.isArray(raw))throw new Error('not array');
     ALL=raw.filter(r=>r.titleUrl&&/watch\?v=/.test(r.titleUrl)&&!r.details).map(r=>{
-      const t=(r.title||'').replace(/^(Ви дивилися відео|Watched)\s*/,'').trim();
-      return{t,id:r.titleUrl.split('v=')[1],ch:(r.subtitles&&r.subtitles[0]&&r.subtitles[0].name)||'',d:new Date(r.time),sh:/#shorts?(?![\p{L}\d])/iu.test(t)};
+      const t=cleanTitle(r.title);
+      return{t,id:r.titleUrl.split('v=')[1].split('&')[0],ch:(r.subtitles&&r.subtitles[0]&&r.subtitles[0].name)||'',d:new Date(r.time),sh:/#shorts?(?![\p{L}\d])/iu.test(t)};
     }).filter(x=>!isNaN(x.d));
-    if(!ALL.length)throw 0;
+    if(!ALL.length)throw new Error('empty');
     const sf=$('#fs').files[0];
     if(sf){try{SQ=JSON.parse(await sf.text()).filter(r=>/^(Ви шукали|Searched for)\s/.test(r.title||'')).map(r=>({q:r.title.replace(/^(Ви шукали|Searched for)\s*/,'').trim(),d:new Date(r.time)}))}catch(e){}}
     try{DUR=JSON.parse(localStorage.ytdur||'{}')}catch(e){}
@@ -90,15 +226,22 @@ async function load(file){
 }
 function setup(){
   const ys=[...new Set(ALL.map(x=>x.d.getFullYear()))].sort().reverse();
-  $('#tb').innerHTML='<b>Recap</b>'+ys.map(y=>`<button data-y="${y}">${y}</button>`).join('')+'<button data-y="all">Весь час</button><span class="sp"></span>'+[['all','Усе'],['v','Відео'],['s','Shorts']].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('')+'<span id="st" class="mu"></span>';
-  $('#tb').onclick=e=>{const d=e.target.dataset;if(d.y)Y=d.y;if(d.k)K=d.k;if(d.y||d.k)render()};
+  $('#tb').innerHTML='<i id="prog"></i><span class="brand">Recap</span><span class="grp">'+ys.map(y=>`<button data-y="${y}">${y}</button>`).join('')+'<button data-y="all">Весь час</button></span><span class="sp"></span><span class="grp">'+[['all','Усе'],['v','Відео'],['s','Shorts']].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('')+`<button id="tg" title="Показувати прев'ю відео з YouTube">${THUMBS?'🖼':'🚫'}</button>`+'</span><span id="st" class="mu"></span>';
+  $('#tb').onclick=e=>{
+    const d=e.target.dataset;
+    if(e.target.id==='tg'){THUMBS=!THUMBS;try{localStorage.ytthumb=THUMBS?'1':'0'}catch(x){};e.target.textContent=THUMBS?'🖼':'🚫';render();return}
+    if(d.y)Y=d.y;if(d.k)K=d.k;if(d.y||d.k)render()};
   Y=String(ys[0]);render();
+  addEventListener('scroll',()=>{const p=scrollY/(document.documentElement.scrollHeight-innerHeight||1);const el=$('#prog');if(el)el.style.width=(p*100)+'%'},{passive:true});
 }
 const topN=(a,k,n)=>{const m=new Map();for(const x of a){const q=k(x);if(q)m.set(q,(m.get(q)||0)+1)}return[...m].sort((p,q)=>q[1]-p[1]).slice(0,n)};
 const hist=(a,f,n)=>{const h=Array(n).fill(0);a.forEach(x=>h[f(x)]++);return h};
-const chart=(h,lab,st=1)=>{const m=Math.max(...h,1);return`<div class="ch">${h.map((v,i)=>`<div title="${lab(i)}: ${v}"><i style="height:${v/m*100}%"></i><u>${i%st?'':lab(i)}</u></div>`).join('')}</div>`};
-const list=(e,tf=k=>k)=>{const m=e.length?e[0][1]:1;return e.map(([k,v],i)=>`<div class="r"><i style="width:${v/m*100}%"></i><span class="n">${i+1}</span><span class="t">${esc(tf(k))}</span><b>${v}</b></div>`).join('')||'<p class="mu">Нема даних</p>'};
-const fmt=n=>n.toLocaleString('uk-UA');
+const chart=(h,lab,st=1)=>{const m=Math.max(...h,1);return`<div class="ch">${h.map((v,i)=>`<div title="${lab(i)}: ${v}"><i data-h="${v/m*100}"></i><u>${i%st?'':lab(i)}</u></div>`).join('')}</div>`};
+const SW=new Set('что это как для при или так его все она они мой без про над под від щоб але який яка яке які коли тут там цей ця це вже ще дуже якщо тому чого чому чим the and for with that this you your from what how'.split(' '));
+function words(a,f,n){const m=new Map();for(const x of a)for(const w of(f(x)||'').toLowerCase().match(/\p{L}{4,}/gu)||[])if(!SW.has(w))m.set(w,(m.get(w)||0)+1);return[...m].sort((p,q)=>q[1]-p[1]).slice(0,n)}
+function stk(e){const m=e.length?e[0][1]:1;return e.map(([w,v],i)=>`<span class="sk" style="font-size:${16+v/m*26}px;background:hsl(${i*47%360} 62% 27%);animation-delay:${i*45}ms">${esc(w)}</span>`).join('')||'<p class="mu">Нема даних</p>'}
+function countUp(el,to){const t0=performance.now(),dur=1200;const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(to*e));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
 function render(){
   document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.dataset.y===Y||b.dataset.k===K));
   const kf=x=>K==='all'||(K==='s')===x.sh,base=ALL.filter(kf);
@@ -108,48 +251,88 @@ function render(){
   const day=topN(a,x=>x.d.toLocaleDateString('uk-UA'),1)[0],hrs=hist(a,x=>x.d.getHours(),24),wd=hist(a,x=>x.d.getDay(),7),mo=hist(a,x=>x.d.getMonth(),12);
   const bh=hrs.indexOf(Math.max(...hrs)),bd=wd.indexOf(Math.max(...wd));
   const uniq=new Set(a.map(x=>x.ch).filter(Boolean)).size,gone=a.filter(x=>!x.ch).length;
-  const RB=[['Ранок','5–12',h=>h>=5&&h<12],['День','12–18',h=>h>=12&&h<18],['Вечір','18–24',h=>h>=18],['Ніч','0–5',h=>h<5]];
-  const rhythm=RB.map(([nm,r,f])=>{const s=a.filter(x=>f(x.d.getHours())),t=topN(s,x=>x.ch,1)[0];return`<div class="tk"><small>${nm} · ${r}</small><b>${fmt(s.length)}</b><small>${t?esc(t[0]):'—'}</small></div>`}).join('');
+
+  const RB=[['Ранок','5–12','🌅',h=>h>=5&&h<12,'var(--b)'],['День','12–18','☀️',h=>h>=12&&h<18,'var(--c)'],['Вечір','18–24','🌆',h=>h>=18,'var(--a)'],['Ніч','0–5','🌙',h=>h<5,'var(--y)']];
+  const rdata=RB.map(([nm,r,ic,f,ac])=>{const s=a.filter(x=>f(x.d.getHours())),t=topN(s,x=>x.ch,1)[0];
+    return{nm,r,ic,ac,cnt:s.length,pc:n?Math.round(s.length/n*100):0,top:t?t[0]:''}});
+  const peak=rdata.reduce((p,q)=>q.cnt>p.cnt?q:p,rdata[0]);
+  const rhythm=rdata.map(d=>`<div class="rhc rv" style="--ac:${d.ac}">
+    <div class="rh-top"><span class="ic">${d.ic}</span><span class="nm">${d.nm}</span><span class="hr">${d.r} год</span></div>
+    <div class="rh-n">${fmt(d.cnt)}</div>
+    <div class="rh-u"><b>${d.pc}%</b> усіх переглядів</div>
+    <div class="bar"><i data-w="${d.pc}"></i></div>
+    <div class="rh-ch">${d.top?av(d.top,1):''}<span>${d.top?'<b>'+esc(d.top)+'</b>':'—'}</span></div></div>`).join('');
+  const rhbar=rdata.map(d=>`<i data-w="${d.pc}" style="background:${d.ac}"></i>`).join('');
+
   const EB=Y==='all'?[...new Set(a.map(x=>x.d.getFullYear()))].sort().map(y=>[String(y),x=>x.d.getFullYear()===y]):[0,1,2,3,4,5].map(i=>[MN[i*2]+'–'+MN[i*2+1],x=>x.d.getMonth()>>1===i]);
-  const eras=EB.map(([lb,f])=>{const s=a.filter(f);return`<div class="tk"><small>${lb} · ${fmt(s.length)}</small>${topN(s,x=>x.ch,3).map(([c,v])=>`<div>${esc(c)} <span class="mu">${v}</span></div>`).join('')||'—'}</div>`}).join('');
+  const eras=EB.map(([lb,f])=>{const s=a.filter(f);return`<div class="era rv"><div class="lb">${lb}</div><div class="cnt">${fmt(s.length)}</div>${topN(s,x=>x.ch,3).map(([c,v])=>`<div class="row">${av(c,1)}<span class="nm">${esc(c)}</span><em>${v}</em></div>`).join('')||'<div class="row"><em>—</em></div>'}</div>`}).join('');
   const ys=[...new Set(base.map(x=>x.d.getFullYear()))].sort(),yc=ys.map(y=>base.filter(x=>x.d.getFullYear()===y));
   const scrap=ys.map((y,i)=>{const t=topN(yc[i],x=>x.ch,1)[0];return[y,yc[i].length,t?t[0]+' ('+t[1]+')':'—']});
   const sm=Math.max(...scrap.map(r=>r[1]),1);
   const pct=n?Math.round(sh/n*100):0;
   const hw=a.reduce((s,x)=>s+(x.dur>0?x.dur:0),0)/3600,hasD=ALL.some(x=>x.dur>0);
   const sq=Y==='all'?SQ:SQ.filter(x=>x.d.getFullYear()==Y),rq=topN(sq,x=>x.q.toLowerCase(),10).filter(e=>e[1]>1);
-  const fst=a.filter(x=>x.t).reduce((p,q)=>!p||q.d<p.d?q:p,null);
-  const QZ=[['Який канал ти дивився найбільше '+lbl+'?',chs[0]?chs[0][0]+' ('+chs[0][1]+')':'—'],['У який день ти дивився найбільше?',day?day[0]+' ('+day[1]+' переглядів)':'—'],['Яке відео було першим '+lbl+'?',fst?fst.t:'—']];
+  const fst=a.reduce((p,q)=>!p||q.d<p.d?q:p,null);
+  const QZ=[['Який канал ти дивився найбільше '+lbl+'?',chs[0]?chs[0][0]+' ('+chs[0][1]+')':'—'],['У який день було найбільше переглядів?',day?day[0]+' ('+day[1]+')':'—'],['Яке відео ти відкрив першим '+lbl+'?',fst?(fst.t||'Відео без назви'):'—']];
   CARD={y:Y==='all'?'∞':Y,rows:[['Переглядів',fmt(n)],['Топ канал',chs[0]?chs[0][0]:'—'],['Улюблений час',DN[bd]+', '+bh+':00'],['Shorts',pct+'%']]};
+  const chList=chs.map(([name,cnt],i)=>`<div class="crow rv"><i class="fill" data-w="${cnt/(chs[0]?chs[0][1]:1)*100}"></i><span class="rk">${i+1}</span>${av(name)}<div class="mt"><b>${esc(name)}</b><small>${fmt(cnt)} ${pl(cnt,'перегляд','перегляди','переглядів')} · ${n?Math.round(cnt/n*100):0}%</small></div><span class="vl">${fmt(cnt)}</span></div>`).join('')||'<p class="mu">Нема даних</p>';
+  const vList=vids.map(([id,cnt])=>`<a class="vrow rv" href="https://youtu.be/${id}" target="_blank" rel="noopener">${vthumb(id)}<div class="mt"><b>${esc(T[id]||'Відео без назви')}</b><small>${cnt} ${pl(cnt,'перегляд','перегляди','переглядів')}</small></div></a>`).join('')||'<p class="mu">Нема даних</p>';
+
   $('#m').innerHTML=`
-<section><p class="mu">Твій YouTube ${lbl}</p><div class="big">${fmt(n)}</div><h2>переглядів</h2>
-<p class="mu">${hw>1?'≈'+fmt(Math.round(hw))+' год · ':''}${uniq?fmt(uniq)+' каналів · ':''}найактивніший день: ${day?day[0]+' ('+day[1]+')':'—'} · найчастіше ${DN[bd]} о ${bh}:00${gone?' · '+fmt(gone)+' записів без каналу (видалені відео)':''}</p></section>
-<section><h2>Твій денний ритм</h2><div class="g">${rhythm}</div><p class="mu">Час за твоїм поточним часовим поясом.</p></section>
-<section><h2>Твої епохи</h2><p class="mu">Топ каналів по двомісячних відрізках</p><div class="g">${eras}</div></section>
-<section><h2>Топ каналів</h2>${list(chs)}</section>
-<section><h2>Найбільш переглянуті відео</h2>${list(vids,k=>T[k]||k)}<p class="mu">Рахуються відео, які ти відкривав більше одного разу.</p></section>
-<section><h2>Твої теми</h2><p class="mu">Найчастіші слова в назвах відео</p><div class="cl">${stk(words(a,x=>x.t,30))}</div></section>
-${SQ.length?`<section><h2>Що ти шукав</h2><p class="mu">${fmt(sq.length)} запитів ${lbl}</p>${rq.length?'<p class="mu">Запити, що повторювались</p>'+list(rq):''}<p class="mu">Найчастіші слова в запитах</p><div class="cl">${stk(words(sq,x=>x.q,20))}</div></section>`:''}
-<section><h2>Активність</h2><p class="mu">По місяцях</p>${chart(mo,i=>MN[i])}<p class="mu">По днях тижня</p>${chart(wd,i=>DN[i])}<p class="mu">По годинах</p>${chart(hrs,i=>i,3)}</section>
-<section><h2>Відео проти Shorts</h2><div class="sp2"><i style="width:${100-pct}%;background:var(--b)"></i><i style="width:${pct}%;background:var(--a)"></i></div>
-<p>${fmt(n-sh)} відео · ${fmt(sh)} Shorts (${pct}%)</p><p class="mu">${hasD?'Shorts: відео до 60 с або з #shorts у назві.':'Takeout не позначає Shorts, тому тут лише відео з #shorts у назві (реальна цифра більша). Вкажи API-ключ на старті, щоб порахувати точніше.'}</p></section>
-<section><h2>Альбом за роки</h2>${scrap.map(([y,c,t])=>`<div class="r"><i style="width:${c/sm*100}%"></i><span class="n">${y}</span><span class="t">${esc(t)}</span><b>${fmt(c)}</b></div>`).join('')}</section>
-<section><h2>Скретч-вікторина</h2><p class="mu">Спробуй вгадати, а тоді протри.</p>${QZ.map(([q,r])=>`<div class="sc"><small>${esc(q)}</small><div class="box"><span class="ans">${esc(r)}</span><canvas></canvas></div></div>`).join('')}</section>
-<section><h2>Картка для скріншоту</h2><div id="card"><div><h3>YouTube Recap</h3><div class="big">${Y==='all'?'∞':Y}</div></div>
+<section class="rv"><p class="mu">Твій YouTube ${lbl}</p><div class="big" id="bigN">0</div><h2>${pl(n,'перегляд','перегляди','переглядів')}</h2>
+<p class="lead">${hw>1?'≈<b>'+fmt(Math.round(hw))+' год</b> · ':''}${uniq?'<b>'+fmt(uniq)+'</b> каналів · ':''}найактивніший день: <b>${day?day[0]+' ('+day[1]+')':'—'}</b> · найчастіше <b>${DN[bd]} о ${bh}:00</b>${gone?' · '+fmt(gone)+' записів без каналу':''}</p></section>
+
+<section class="rv"><h2>Твій денний ритм</h2>
+<p class="lead">Коли ти вмикав YouTube. Кожна картка — частина доби, число — скільки разів ти відкривав відео саме тоді.</p>
+<div class="rhsum">Найбільше ти дивишся <b>${peak.nm.toLowerCase()}</b> — <b>${fmt(peak.cnt)}</b> ${pl(peak.cnt,'перегляд','перегляди','переглядів')}, це <b>${peak.pc}%</b> від усіх.${peak.top?' Найчастіше в цей час — <b>'+esc(peak.top)+'</b>.':''}
+<div class="rhbar">${rhbar}</div></div>
+<div class="rh">${rhythm}</div>
+<p class="mu" style="font-size:15px">Час за твоїм поточним часовим поясом.</p></section>
+
+<section class="rv"><h2>Твої епохи</h2><p class="lead">Топ каналів по ${Y==='all'?'роках':'двомісячних відрізках'} — видно, як змінювались твої смаки.</p><div class="eras">${eras}</div></section>
+
+<section class="rv"><h2>Топ каналів</h2><p class="lead">Кого ти дивився найбільше ${lbl}.</p>${chList}</section>
+
+<section class="rv"><h2>Найбільш переглянуті відео</h2><p class="lead">Відео, які ти відкривав більше одного разу.</p>${vList}</section>
+
+<section class="rv"><h2>Твої теми</h2><p class="lead">Найчастіші слова в назвах відео — про що був твій рік.</p><div class="cl">${stk(words(a,x=>x.t,30))}</div></section>
+
+${SQ.length?`<section class="rv"><h2>Що ти шукав</h2><p class="lead">${fmt(sq.length)} ${pl(sq.length,'запит','запити','запитів')} ${lbl}</p>${rq.length?'<p class="mu">Запити, що повторювались</p>'+rq.map(([q,v])=>`<div class="crow"><span class="rk">${v}</span><div class="mt"><b>${esc(q)}</b></div></div>`).join(''):''}<p class="mu">Найчастіші слова в запитах</p><div class="cl">${stk(words(sq,x=>x.q,20))}</div></section>`:''}
+
+<section class="rv"><h2>Активність</h2><p class="mu">По місяцях</p>${chart(mo,i=>MN[i])}<p class="mu">По днях тижня</p>${chart(wd,i=>DN[i])}<p class="mu">По годинах</p>${chart(hrs,i=>i,3)}</section>
+
+<section class="rv"><h2>Відео проти Shorts</h2><div class="sp2"><i style="width:${100-pct}%;background:var(--b)"></i><i style="width:${pct}%;background:var(--a)"></i></div>
+<p class="lead"><b>${fmt(n-sh)}</b> відео · <b>${fmt(sh)}</b> Shorts (${pct}%)</p><p class="mu" style="font-size:15px">${hasD?'Shorts: відео до 60 с або з #shorts у назві.':'Takeout не позначає Shorts, тому тут лише відео з #shorts у назві (реальна цифра більша). Вкажи API-ключ на старті, щоб порахувати точніше.'}</p></section>
+
+<section class="rv"><h2>Альбом за роки</h2>${scrap.map(([y,c,t])=>`<div class="crow"><i class="fill" data-w="${c/sm*100}"></i><span class="rk">${y}</span><div class="mt"><b>${esc(t)}</b></div><span class="vl">${fmt(c)}</span></div>`).join('')}</section>
+
+<section class="rv"><h2>Скретч-вікторина</h2><p class="lead">Спробуй вгадати, а тоді протри.</p>${QZ.map(([q,r])=>`<div class="sc"><small>${esc(q)}</small><div class="box"><span class="ans"><span>${esc(r)}</span></span><canvas></canvas></div></div>`).join('')}</section>
+
+<section class="rv"><h2>Картка для скріншоту</h2><div id="card"><div><h3>YouTube Recap</h3><div class="big">${Y==='all'?'∞':Y}</div></div>
 <div><h3>Переглядів</h3><p>${fmt(n)}</p><h3>Топ канал</h3><p>${chs[0]?esc(chs[0][0]):'—'}</p><h3>Улюблений час</h3><p>${DN[bd]}, ${bh}:00</p><h3>Shorts</h3><p>${pct}%</p></div></div><button class="dl" onclick="savePng()">Зберегти PNG (1080×1920)</button></section>`;
+
   document.querySelectorAll('.sc canvas').forEach(c=>{
     const r=c.parentNode.getBoundingClientRect();c.width=r.width;c.height=r.height;const x=c.getContext('2d');
     const g=x.createLinearGradient(0,0,c.width,0);g.addColorStop(0,'#6b6b85');g.addColorStop(1,'#9a9ab0');
-    x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.fillStyle='#ffffffaa';x.font='600 15px system-ui,sans-serif';x.textBaseline='middle';
-    x.fillText('Протри пальцем або мишкою',14,c.height/2);x.globalCompositeOperation='destination-out';x.fillStyle='#000';
-    const sc=e=>{if(!e.buttons)return;const b=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-b.left,e.clientY-b.top,16,0,7);x.fill()};
+    x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.fillStyle='#ffffffaa';x.font='600 16px system-ui,sans-serif';x.textBaseline='middle';
+    x.fillText('Протри пальцем або мишкою',18,c.height/2);x.globalCompositeOperation='destination-out';x.fillStyle='#000';
+    const GX=24,GY=6,cells=new Set(),box=c.parentNode;
+    const sc=e=>{if(!e.buttons)return;const b=c.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;
+      x.beginPath();x.arc(px,py,24,0,7);x.fill();
+      const gx=Math.floor(px/b.width*GX),gy=Math.floor(py/b.height*GY);
+      for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const cx=gx+dx,cy=gy+dy;if(cx>=0&&cx<GX&&cy>=0&&cy<GY)cells.add(cx+','+cy)}
+      if(cells.size/(GX*GY)>0.4){c.classList.add('gone');box.parentNode.classList.add('done')}};
     c.onpointerdown=sc;c.onpointermove=sc;
   });
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('[data-w]').forEach(el=>el.style.width=el.dataset.w+'%');
+    document.querySelectorAll('[data-h]').forEach(el=>el.style.height=el.dataset.h+'%');
+  });
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+  const bn=$('#bigN');if(bn)countUp(bn,n);
   scrollTo(0,0);
 }
-const SW=new Set('что это как для при или так его все она они мой без про над под від щоб але який яка яке які коли тут там цей ця це вже ще дуже якщо тому чого чому чим the and for with that this you your from what how'.split(' '));
-function words(a,f,n){const m=new Map();for(const x of a)for(const w of(f(x)||'').toLowerCase().match(/\p{L}{4,}/gu)||[])if(!SW.has(w))m.set(w,(m.get(w)||0)+1);return[...m].sort((p,q)=>q[1]-p[1]).slice(0,n)}
-function stk(e){const m=e.length?e[0][1]:1;return e.map(([w,v],i)=>`<span class="sk" style="font-size:${14+v/m*22}px;background:hsl(${i*47%360} 55% 26%)">${esc(w)}</span>`).join('')||'<p class="mu">Нема даних</p>'}
 function applyDur(){ALL.forEach(x=>{const s=DUR[x.id];if(s>=0){x.dur=s;if(s<=60)x.sh=true}})}
 async function enrich(key){
   const ids=[...new Set(ALL.map(x=>x.id))].filter(i=>!(i in DUR)),st=$('#st'),ch=[];let done=0,msg='';
