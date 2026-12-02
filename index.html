@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Recap — локально</title>
+<style>
+:root{--bg:#0b0b12;--card:#161622;--tx:#f4f4f8;--mu:#9a9ab0;--a:#ff3d5a;--b:#7c5cff;--c:#22d3a6;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#drop{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+#drop h1{font-size:clamp(32px,7vw,64px);background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+#drop p{color:var(--mu);max-width:520px;margin:12px auto}
+#zone{border:2px dashed #3a3a55;border-radius:20px;padding:40px 28px;margin-top:20px;cursor:pointer}
+#zone.on{border-color:var(--a);background:#ff3d5a14}
+#err{color:var(--a);margin-top:12px}
+#app{display:none}
+#tb{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px;background:#0b0b12ee;backdrop-filter:blur(8px)}
+#tb b{margin-right:6px;color:var(--a)}
+#tb .sp{flex:1}
+button{background:var(--card);color:var(--tx);border:1px solid #2a2a40;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+button.on{background:var(--a);border-color:var(--a)}
+section{min-height:100vh;scroll-snap-align:start;padding:28px 18px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px}
+h2{font-size:clamp(24px,5vw,38px)}
+.big{font-size:clamp(64px,18vw,140px);font-weight:800;line-height:1;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mu{color:var(--mu)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tk{background:var(--card);border-radius:16px;padding:16px;border-left:6px solid var(--b)}
+.tk:nth-child(2){border-color:var(--c)}.tk:nth-child(3){border-color:var(--a)}.tk:nth-child(4){border-color:#f5b700}
+.tk small{color:var(--mu);display:block}.tk b{font-size:26px}
+.r{position:relative;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:6px}
+.r>*{position:relative;z-index:1}.r i{position:absolute;left:0;top:0;bottom:0;background:#7c5cff44;z-index:0}
+.r .n{color:var(--mu);width:22px}.r .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch{display:flex;gap:3px;align-items:flex-end;height:120px}
+.ch div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.ch i{width:100%;background:linear-gradient(var(--b),var(--a));border-radius:4px 4px 0 0;min-height:2px}
+.ch u{text-decoration:none;font-size:10px;color:var(--mu);height:14px;white-space:nowrap}
+.sp2{display:flex;height:16px;border-radius:8px;overflow:hidden}.sp2 i{display:block}
+#card{width:min(360px,100%);aspect-ratio:9/16;margin:0 auto;border-radius:28px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 20% 0,#ff3d5a55,transparent 55%),radial-gradient(circle at 90% 100%,#7c5cff66,transparent 55%),#12121c;border:1px solid #2a2a40}
+#card .big{font-size:76px}#card h3{font-size:15px;color:var(--mu);font-weight:600;margin-bottom:2px}#card p{font-size:20px;font-weight:700;margin-bottom:14px;overflow-wrap:anywhere}
+.sc{background:var(--card);border-radius:16px;padding:16px;margin-bottom:8px}
+.sc small{color:var(--mu);display:block;margin-bottom:8px}
+.sc .box{position:relative;height:64px;border-radius:12px;overflow:hidden;background:#1d1d2e}
+.sc .ans{display:block;line-height:64px;padding:0 14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.dl{align-self:center;background:var(--a);border-color:var(--a);padding:10px 20px;margin-top:6px}
+.sk{display:inline-block;padding:6px 14px;border-radius:999px;margin:4px;font-weight:700}
+.cl{text-align:center}
+.opt{display:block;margin:8px 0;color:var(--mu);font-size:14px}
+#key{width:min(420px,100%);background:var(--card);color:var(--tx);border:1px solid #2a2a40;border-radius:10px;padding:8px 12px;font:inherit}
+@media(max-width:600px){section{padding-top:150px}}
+</style>
+</head>
+<body>
+<div id="drop"><div>
+<h1>YouTube Recap</h1>
+<p>Локальний Recap із твоєї історії переглядів Google Takeout. Нічого нікуди не відправляється: файл читається прямо в браузері.</p>
+<label id="zone">Перетягни сюди файл історії переглядів (<code>.json</code>)<br><span class="mu">або натисни, щоб вибрати</span><input id="f" type="file" accept=".json" hidden></label>
+<p class="mu" style="margin-top:18px">Необов’язково (вибери ДО основного файлу):</p>
+<label class="opt">історія пошуку (.json): <input id="fs" type="file" accept=".json"></label>
+<input id="key" placeholder="YouTube Data API key: точні Shorts і години (необов’язково)" autocomplete="off">
+<div id="err"></div>
+<p class="mu">Takeout → YouTube і YouTube Music → історія → <i>історія переглядів.json</i> (формат JSON, не HTML)</p>
+</div></div>
+<div id="app"><div id="tb"></div><main id="m"></main></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MN=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'],DN=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+let ALL=[],Y='',K='all',CARD={},SQ=[],DUR={};
+const zone=$('#zone');
+zone.ondragover=e=>{e.preventDefault();zone.classList.add('on')};zone.ondragleave=()=>zone.classList.remove('on');
+zone.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};$('#f').onchange=e=>load(e.target.files[0]);
+async function load(file){
+  try{
+    const raw=JSON.parse(await file.text());
+    if(!Array.isArray(raw))throw 0;
+    ALL=raw.filter(r=>r.titleUrl&&/watch\?v=/.test(r.titleUrl)&&!r.details).map(r=>{
+      const t=(r.title||'').replace(/^(Ви дивилися відео|Watched)\s*/,'').trim();
+      return{t,id:r.titleUrl.split('v=')[1],ch:(r.subtitles&&r.subtitles[0]&&r.subtitles[0].name)||'',d:new Date(r.time),sh:/#shorts?(?![\p{L}\d])/iu.test(t)};
+    }).filter(x=>!isNaN(x.d));
+    if(!ALL.length)throw 0;
+    const sf=$('#fs').files[0];
+    if(sf){try{SQ=JSON.parse(await sf.text()).filter(r=>/^(Ви шукали|Searched for)\s/.test(r.title||'')).map(r=>({q:r.title.replace(/^(Ви шукали|Searched for)\s*/,'').trim(),d:new Date(r.time)}))}catch(e){}}
+    try{DUR=JSON.parse(localStorage.ytdur||'{}')}catch(e){}
+    applyDur();
+    $('#drop').style.display='none';$('#app').style.display='block';setup();
+    const key=$('#key').value.trim();if(key)enrich(key);
+  }catch(e){$('#err').textContent='Не вийшло прочитати. Потрібен JSON історії переглядів (не HTML).'}
+}
+function setup(){
+  const ys=[...new Set(ALL.map(x=>x.d.getFullYear()))].sort().reverse();
+  $('#tb').innerHTML='<b>Recap</b>'+ys.map(y=>`<button data-y="${y}">${y}</button>`).join('')+'<button data-y="all">Весь час</button><span class="sp"></span>'+[['all','Усе'],['v','Відео'],['s','Shorts']].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('')+'<span id="st" class="mu"></span>';
+  $('#tb').onclick=e=>{const d=e.target.dataset;if(d.y)Y=d.y;if(d.k)K=d.k;if(d.y||d.k)render()};
+  Y=String(ys[0]);render();
+}
+const topN=(a,k,n)=>{const m=new Map();for(const x of a){const q=k(x);if(q)m.set(q,(m.get(q)||0)+1)}return[...m].sort((p,q)=>q[1]-p[1]).slice(0,n)};
+const hist=(a,f,n)=>{const h=Array(n).fill(0);a.forEach(x=>h[f(x)]++);return h};
+const chart=(h,lab,st=1)=>{const m=Math.max(...h,1);return`<div class="ch">${h.map((v,i)=>`<div title="${lab(i)}: ${v}"><i style="height:${v/m*100}%"></i><u>${i%st?'':lab(i)}</u></div>`).join('')}</div>`};
+const list=(e,tf=k=>k)=>{const m=e.length?e[0][1]:1;return e.map(([k,v],i)=>`<div class="r"><i style="width:${v/m*100}%"></i><span class="n">${i+1}</span><span class="t">${esc(tf(k))}</span><b>${v}</b></div>`).join('')||'<p class="mu">Нема даних</p>'};
+const fmt=n=>n.toLocaleString('uk-UA');
+function render(){
+  document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.dataset.y===Y||b.dataset.k===K));
+  const kf=x=>K==='all'||(K==='s')===x.sh,base=ALL.filter(kf);
+  const a=Y==='all'?base:base.filter(x=>x.d.getFullYear()==Y),T={};a.forEach(x=>{if(x.t)T[x.id]=x.t});
+  const lbl=Y==='all'?'за весь час':'у '+Y,n=a.length,sh=a.filter(x=>x.sh).length;
+  const chs=topN(a,x=>x.ch,10),vids=topN(a,x=>x.t&&x.id,10).filter(e=>e[1]>1);
+  const day=topN(a,x=>x.d.toLocaleDateString('uk-UA'),1)[0],hrs=hist(a,x=>x.d.getHours(),24),wd=hist(a,x=>x.d.getDay(),7),mo=hist(a,x=>x.d.getMonth(),12);
+  const bh=hrs.indexOf(Math.max(...hrs)),bd=wd.indexOf(Math.max(...wd));
+  const uniq=new Set(a.map(x=>x.ch).filter(Boolean)).size,gone=a.filter(x=>!x.ch).length;
+  const RB=[['Ранок','5–12',h=>h>=5&&h<12],['День','12–18',h=>h>=12&&h<18],['Вечір','18–24',h=>h>=18],['Ніч','0–5',h=>h<5]];
+  const rhythm=RB.map(([nm,r,f])=>{const s=a.filter(x=>f(x.d.getHours())),t=topN(s,x=>x.ch,1)[0];return`<div class="tk"><small>${nm} · ${r}</small><b>${fmt(s.length)}</b><small>${t?esc(t[0]):'—'}</small></div>`}).join('');
+  const EB=Y==='all'?[...new Set(a.map(x=>x.d.getFullYear()))].sort().map(y=>[String(y),x=>x.d.getFullYear()===y]):[0,1,2,3,4,5].map(i=>[MN[i*2]+'–'+MN[i*2+1],x=>x.d.getMonth()>>1===i]);
+  const eras=EB.map(([lb,f])=>{const s=a.filter(f);return`<div class="tk"><small>${lb} · ${fmt(s.length)}</small>${topN(s,x=>x.ch,3).map(([c,v])=>`<div>${esc(c)} <span class="mu">${v}</span></div>`).join('')||'—'}</div>`}).join('');
+  const ys=[...new Set(base.map(x=>x.d.getFullYear()))].sort(),yc=ys.map(y=>base.filter(x=>x.d.getFullYear()===y));
+  const scrap=ys.map((y,i)=>{const t=topN(yc[i],x=>x.ch,1)[0];return[y,yc[i].length,t?t[0]+' ('+t[1]+')':'—']});
+  const sm=Math.max(...scrap.map(r=>r[1]),1);
+  const pct=n?Math.round(sh/n*100):0;
+  const hw=a.reduce((s,x)=>s+(x.dur>0?x.dur:0),0)/3600,hasD=ALL.some(x=>x.dur>0);
+  const sq=Y==='all'?SQ:SQ.filter(x=>x.d.getFullYear()==Y),rq=topN(sq,x=>x.q.toLowerCase(),10).filter(e=>e[1]>1);
+  const fst=a.filter(x=>x.t).reduce((p,q)=>!p||q.d<p.d?q:p,null);
+  const QZ=[['Який канал ти дивився найбільше '+lbl+'?',chs[0]?chs[0][0]+' ('+chs[0][1]+')':'—'],['У який день ти дивився найбільше?',day?day[0]+' ('+day[1]+' переглядів)':'—'],['Яке відео було першим '+lbl+'?',fst?fst.t:'—']];
+  CARD={y:Y==='all'?'∞':Y,rows:[['Переглядів',fmt(n)],['Топ канал',chs[0]?chs[0][0]:'—'],['Улюблений час',DN[bd]+', '+bh+':00'],['Shorts',pct+'%']]};
+  $('#m').innerHTML=`
+<section><p class="mu">Твій YouTube ${lbl}</p><div class="big">${fmt(n)}</div><h2>переглядів</h2>
+<p class="mu">${hw>1?'≈'+fmt(Math.round(hw))+' год · ':''}${uniq?fmt(uniq)+' каналів · ':''}найактивніший день: ${day?day[0]+' ('+day[1]+')':'—'} · найчастіше ${DN[bd]} о ${bh}:00${gone?' · '+fmt(gone)+' записів без каналу (видалені відео)':''}</p></section>
+<section><h2>Твій денний ритм</h2><div class="g">${rhythm}</div><p class="mu">Час за твоїм поточним часовим поясом.</p></section>
+<section><h2>Твої епохи</h2><p class="mu">Топ каналів по двомісячних відрізках</p><div class="g">${eras}</div></section>
+<section><h2>Топ каналів</h2>${list(chs)}</section>
+<section><h2>Найбільш переглянуті відео</h2>${list(vids,k=>T[k]||k)}<p class="mu">Рахуються відео, які ти відкривав більше одного разу.</p></section>
+<section><h2>Твої теми</h2><p class="mu">Найчастіші слова в назвах відео</p><div class="cl">${stk(words(a,x=>x.t,30))}</div></section>
+${SQ.length?`<section><h2>Що ти шукав</h2><p class="mu">${fmt(sq.length)} запитів ${lbl}</p>${rq.length?'<p class="mu">Запити, що повторювались</p>'+list(rq):''}<p class="mu">Найчастіші слова в запитах</p><div class="cl">${stk(words(sq,x=>x.q,20))}</div></section>`:''}
+<section><h2>Активність</h2><p class="mu">По місяцях</p>${chart(mo,i=>MN[i])}<p class="mu">По днях тижня</p>${chart(wd,i=>DN[i])}<p class="mu">По годинах</p>${chart(hrs,i=>i,3)}</section>
+<section><h2>Відео проти Shorts</h2><div class="sp2"><i style="width:${100-pct}%;background:var(--b)"></i><i style="width:${pct}%;background:var(--a)"></i></div>
+<p>${fmt(n-sh)} відео · ${fmt(sh)} Shorts (${pct}%)</p><p class="mu">${hasD?'Shorts: відео до 60 с або з #shorts у назві.':'Takeout не позначає Shorts, тому тут лише відео з #shorts у назві (реальна цифра більша). Вкажи API-ключ на старті, щоб порахувати точніше.'}</p></section>
+<section><h2>Альбом за роки</h2>${scrap.map(([y,c,t])=>`<div class="r"><i style="width:${c/sm*100}%"></i><span class="n">${y}</span><span class="t">${esc(t)}</span><b>${fmt(c)}</b></div>`).join('')}</section>
+<section><h2>Скретч-вікторина</h2><p class="mu">Спробуй вгадати, а тоді протри.</p>${QZ.map(([q,r])=>`<div class="sc"><small>${esc(q)}</small><div class="box"><span class="ans">${esc(r)}</span><canvas></canvas></div></div>`).join('')}</section>
+<section><h2>Картка для скріншоту</h2><div id="card"><div><h3>YouTube Recap</h3><div class="big">${Y==='all'?'∞':Y}</div></div>
+<div><h3>Переглядів</h3><p>${fmt(n)}</p><h3>Топ канал</h3><p>${chs[0]?esc(chs[0][0]):'—'}</p><h3>Улюблений час</h3><p>${DN[bd]}, ${bh}:00</p><h3>Shorts</h3><p>${pct}%</p></div></div><button class="dl" onclick="savePng()">Зберегти PNG (1080×1920)</button></section>`;
+  document.querySelectorAll('.sc canvas').forEach(c=>{
+    const r=c.parentNode.getBoundingClientRect();c.width=r.width;c.height=r.height;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,c.width,0);g.addColorStop(0,'#6b6b85');g.addColorStop(1,'#9a9ab0');
+    x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.fillStyle='#ffffffaa';x.font='600 15px system-ui,sans-serif';x.textBaseline='middle';
+    x.fillText('Протри пальцем або мишкою',14,c.height/2);x.globalCompositeOperation='destination-out';x.fillStyle='#000';
+    const sc=e=>{if(!e.buttons)return;const b=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-b.left,e.clientY-b.top,16,0,7);x.fill()};
+    c.onpointerdown=sc;c.onpointermove=sc;
+  });
+  scrollTo(0,0);
+}
+const SW=new Set('что это как для при или так его все она они мой без про над под від щоб але який яка яке які коли тут там цей ця це вже ще дуже якщо тому чого чому чим the and for with that this you your from what how'.split(' '));
+function words(a,f,n){const m=new Map();for(const x of a)for(const w of(f(x)||'').toLowerCase().match(/\p{L}{4,}/gu)||[])if(!SW.has(w))m.set(w,(m.get(w)||0)+1);return[...m].sort((p,q)=>q[1]-p[1]).slice(0,n)}
+function stk(e){const m=e.length?e[0][1]:1;return e.map(([w,v],i)=>`<span class="sk" style="font-size:${14+v/m*22}px;background:hsl(${i*47%360} 55% 26%)">${esc(w)}</span>`).join('')||'<p class="mu">Нема даних</p>'}
+function applyDur(){ALL.forEach(x=>{const s=DUR[x.id];if(s>=0){x.dur=s;if(s<=60)x.sh=true}})}
+async function enrich(key){
+  const ids=[...new Set(ALL.map(x=>x.id))].filter(i=>!(i in DUR)),st=$('#st'),ch=[];let done=0,msg='';
+  for(let i=0;i<ids.length;i+=50)ch.push(ids.slice(i,i+50));
+  const total=ch.length;
+  const run=async()=>{while(ch.length){const c=ch.shift();
+    try{
+      const r=await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&fields=items(id,contentDetails(duration))&maxResults=50&id='+c.join(',')+'&key='+encodeURIComponent(key));
+      const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+      c.forEach(i=>DUR[i]=-1);
+      j.items.forEach(v=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(v.contentDetails.duration)||[];DUR[v.id]=(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)});
+    }catch(e){msg=String(e.message||e);ch.length=0}
+    st.textContent='API: '+(++done)+'/'+total}};
+  if(total)await Promise.all([run(),run(),run(),run()]);
+  try{localStorage.ytdur=JSON.stringify(DUR)}catch(e){}
+  applyDur();const y=scrollY;render();scrollTo({top:y,behavior:'instant'});
+  $('#st').textContent=msg?'API помилка: '+msg:'API: готово';
+}
+function savePng(){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#12121c';x.fillRect(0,0,W,H);
+  [[200,0,'#ff3d5a55'],[W-100,H,'#7c5cff66']].forEach(([px,py,col])=>{const g=x.createRadialGradient(px,py,0,px,py,900);g.addColorStop(0,col);g.addColorStop(1,'#00000000');x.fillStyle=g;x.fillRect(0,0,W,H)});
+  x.textBaseline='top';x.fillStyle='#9a9ab0';x.font='600 44px system-ui,sans-serif';x.fillText('YouTube Recap',90,120);
+  const g2=x.createLinearGradient(90,0,700,0);g2.addColorStop(0,'#ff3d5a');g2.addColorStop(1,'#7c5cff');
+  x.fillStyle=g2;x.font='800 300px system-ui,sans-serif';x.fillText(CARD.y,90,190);
+  CARD.rows.forEach(([h,v],i)=>{const y=720+i*270;x.fillStyle='#9a9ab0';x.font='600 44px system-ui,sans-serif';x.fillText(h,90,y);
+    x.fillStyle='#f4f4f8';let s=84;do{x.font='700 '+s+'px system-ui,sans-serif';s-=4}while(x.measureText(v).width>W-180&&s>32);x.fillText(v,90,y+64)});
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='youtube-recap-'+CARD.y+'.png';a.click();
+}
+</script>
+</body>
+</html>

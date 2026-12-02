@@ -1,0 +1,7 @@
+# Особисті дані: НЕ комітити історію переглядів
+*.json
+Takeout/
+takeout-*.zip
+*.zip
+*.html.bak
+.DS_Store
